@@ -9,13 +9,6 @@ from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
-ACCESSIBLE_FIELDS = [
-    "on_holiday",
-    "holiday_start_date",
-    "holiday_end_date",
-    "validation_replacer_id",
-]
-
 
 class ResUsers(models.Model):
     _inherit = "res.users"
@@ -23,24 +16,18 @@ class ResUsers(models.Model):
     on_holiday = fields.Boolean(
         help="Check this box if you are out of office and want to delegate your "
         "validation tasks.",
+        user_writeable=True,
     )
-    holiday_start_date = fields.Date()
-    holiday_end_date = fields.Date()
+    holiday_start_date = fields.Date(user_writeable=True)
+    holiday_end_date = fields.Date(user_writeable=True)
     validation_replacer_id = fields.Many2one(
         "res.users",
         string="Default Replacer",
         domain=[("share", "=", False)],
         help="This user will receive your validation requests "
         "while you are on holiday.",
+        user_writeable=True,
     )
-
-    @property
-    def SELF_READABLE_FIELDS(self):
-        return super().SELF_READABLE_FIELDS + ACCESSIBLE_FIELDS
-
-    @property
-    def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + ACCESSIBLE_FIELDS
 
     @api.constrains("on_holiday", "holiday_start_date", "holiday_end_date")
     def _check_holiday_dates(self):

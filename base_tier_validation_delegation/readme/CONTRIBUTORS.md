@@ -1,0 +1,2 @@
+- [Niboo](https://www.niboo.com):
+  - Simon Falesse (migration to 20.0)

@@ -1,10 +1,11 @@
 # Copyright 2026 360ERP (<https://www.360erp.com>)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 from freezegun import freeze_time
 
+from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Command
 from odoo.tests.common import tagged
@@ -66,7 +67,7 @@ class TestTierValidationDelegation(CommonTierValidation):
 
     def test_03_delegation_with_date_range(self):
         """Test that delegation only occurs within the specified date range."""
-        today = date.today()
+        today = fields.Date.today()
         self.user_delegator.write(
             {
                 "on_holiday": True,
@@ -198,7 +199,7 @@ class TestTierValidationDelegation(CommonTierValidation):
 
     def test_12_cron_job(self):
         """Test the automatic activation/deactivation cron job."""
-        today = date.today()
+        today = fields.Date.today()
         user_to_activate = self.user_replacer_b
         user_to_deactivate = self.user_replacer_c
         user_to_activate.write(
@@ -415,29 +416,7 @@ class TestTierValidationDelegation(CommonTierValidation):
         """
         Test Case for the AccessError on ir.model.fields.
         """
-        # Setup the ACL: base.group_user has 0,0,0,0 on ir.model.fields
-        group_user = self.env.ref("base.group_user")
-
-        # On existing rules for group_user on ir.model.fields: disable read access
-        rules = (
-            self.env["ir.model.access"]
-            .sudo()
-            .search(
-                [
-                    ("model_id.model", "=", "ir.model.fields"),
-                    ("group_id", "=", group_user.id),
-                ]
-            )
-        )
-        rules.write(
-            {
-                "perm_read": False,
-                "perm_write": False,
-                "perm_create": False,
-                "perm_unlink": False,
-            }
-        )
-
+        # base.group_user has no access to ir.model.fields in 20.0
         # Ensure test_user_2 is ONLY in group_user (remove any admin rights)
         admin_groups = self.env.ref("base.group_erp_manager") | self.env.ref(
             "base.group_system"
@@ -508,7 +487,7 @@ class TestTierValidationDelegation(CommonTierValidation):
         delegator; the tests then act as if it were tomorrow, before anything
         recomputed the reviewers.
         """
-        tomorrow = date.today() + timedelta(days=1)
+        tomorrow = fields.Date.today() + timedelta(days=1)
         self.user_delegator.write(
             {
                 "on_holiday": True,
@@ -565,8 +544,8 @@ class TestTierValidationDelegation(CommonTierValidation):
             self.user_delegator.write(
                 {
                     "on_holiday": True,
-                    "holiday_start_date": date.today(),
-                    "holiday_end_date": date.today() - timedelta(days=1),
+                    "holiday_start_date": fields.Date.today(),
+                    "holiday_end_date": fields.Date.today() - timedelta(days=1),
                 }
             )
 
@@ -599,7 +578,9 @@ class TestTierValidationDelegation(CommonTierValidation):
         users = self.env["res.users"]
         # Nothing to activate or deactivate today.
         users._cron_update_holiday_status()
-        self.user_replacer_c.holiday_start_date = date.today() + timedelta(days=3)
+        self.user_replacer_c.holiday_start_date = fields.Date.today() + timedelta(
+            days=3
+        )
         partner = self.user_replacer_c.partner_id
         messages_before = partner.message_ids
         users._cron_send_delegation_reminder()

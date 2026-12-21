@@ -4,7 +4,7 @@
 {
     "name": "Base Tier Validation Delegation",
     "summary": "Allows users to delegate tier validation tasks when out of office.",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "development_status": "Beta",
     "category": "Tools",
     "website": "https://github.com/OCA/tier-validation",
